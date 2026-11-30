@@ -6,9 +6,6 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-# ---------------------------------------------------------------
-# Settings
-# ---------------------------------------------------------------
 st.set_page_config(page_title="Expense Tracker", page_icon="💰", layout="wide")
 
 CSV_FILE = "expenses.csv"
@@ -17,7 +14,6 @@ CATEGORIES = ["Food", "Transport", "Shopping", "Entertainment",
               "Bills", "Education", "Health", "Other"]
 CURRENCY = "₹"
 
-# Flat UI colour palette
 TURQUOISE = "#1abc9c"
 BLUE = "#3498db"
 PURPLE = "#9b59b6"
@@ -29,9 +25,6 @@ NAVY = "#2c3e50"
 LIGHT = "#ecf0f1"
 FLAT_COLORS = [BLUE, TURQUOISE, ORANGE, RED, PURPLE, GREEN, CARROT, NAVY]
 
-# ---------------------------------------------------------------
-# Flat UI styling (Lato font, solid colours, square-ish shapes)
-# ---------------------------------------------------------------
 st.markdown(
     """
 <style>
@@ -93,7 +86,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# Simple geometric icons (flat, single colour)
 ICONS = {
     "wallet": '<svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M3 6a2 2 0 0 1 2-2h13v3H5v1h15a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="17" cy="14.5" r="1.6" fill="rgba(0,0,0,.3)"/></svg>',
     "calendar": '<svg viewBox="0 0 24 24" width="30" height="30"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="#fff" stroke-width="2"/><rect x="3" y="5" width="18" height="5" fill="#fff"/></svg>',
@@ -127,9 +119,6 @@ def style_fig(fig, height: int = 360):
     return fig
 
 
-# ---------------------------------------------------------------
-# Data helpers
-# ---------------------------------------------------------------
 def load_data() -> pd.DataFrame:
     """Load expenses from the CSV file (or return an empty table)."""
     if not os.path.exists(CSV_FILE):
@@ -181,9 +170,6 @@ def month_total(df: pd.DataFrame, month: pd.Period) -> float:
     return float(df.loc[mask, "Amount"].sum())
 
 
-# ---------------------------------------------------------------
-# Load data and header
-# ---------------------------------------------------------------
 df = load_data()
 
 st.markdown(
@@ -192,9 +178,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# ---------------------------------------------------------------
-# Sidebar: add expense, budget, data tools
-# ---------------------------------------------------------------
 with st.sidebar:
     st.markdown('<div class="side-title">Add expense</div>', unsafe_allow_html=True)
     with st.form("add_expense_form", clear_on_submit=True):
@@ -238,17 +221,11 @@ with st.sidebar:
         save_data(df)
         st.rerun()
 
-# ---------------------------------------------------------------
-# Empty state
-# ---------------------------------------------------------------
 if df.empty:
     st.info("No expenses yet. Add one from the sidebar, "
             "or click **Load sample data** to try the app.")
     st.stop()
 
-# ---------------------------------------------------------------
-# Filters
-# ---------------------------------------------------------------
 section("Filters")
 f1, f2 = st.columns(2)
 
@@ -276,9 +253,6 @@ if view.empty:
     st.warning("No expenses match the selected filters.")
     st.stop()
 
-# ---------------------------------------------------------------
-# Summary cards
-# ---------------------------------------------------------------
 current_month = pd.Period(date.today(), freq="M")
 last_month = current_month - 1
 
@@ -303,9 +277,6 @@ c3.markdown(card("Average per day", f"{CURRENCY}{avg_per_day:,.0f}",
 c4.markdown(card("Top category", top_category,
                  f"{top_share:.0%} of spending", PURPLE, "tag"), unsafe_allow_html=True)
 
-# ---------------------------------------------------------------
-# Budget progress
-# ---------------------------------------------------------------
 if budget > 0:
     used = this_month_spent / budget
     bar_color = GREEN if used < 0.8 else (ORANGE if used <= 1 else RED)
@@ -326,9 +297,6 @@ if budget > 0:
                     f'You have used more than 80% of this month\'s budget.</div>',
                     unsafe_allow_html=True)
 
-# ---------------------------------------------------------------
-# Insights
-# ---------------------------------------------------------------
 section("Insights")
 insights = [f"<b>{top_category}</b> is your biggest expense, "
             f"at {top_share:.0%} of the spending shown."]
@@ -351,9 +319,6 @@ for i, text in enumerate(insights):
     st.markdown(f'<div class="insight" style="border-left-color:{accent_cycle[i % 4]}">'
                 f'{text}</div>', unsafe_allow_html=True)
 
-# ---------------------------------------------------------------
-# Charts
-# ---------------------------------------------------------------
 section("Charts")
 left, right = st.columns(2)
 
@@ -380,9 +345,6 @@ fig_daily.update_traces(line=dict(color=TURQUOISE, width=3), marker=dict(size=7)
 fig_daily.update_layout(yaxis_title=f"Amount ({CURRENCY})", xaxis_title=None)
 st.plotly_chart(style_fig(fig_daily, height=320), theme=None)
 
-# ---------------------------------------------------------------
-# Table, download, delete
-# ---------------------------------------------------------------
 section("All expenses")
 table = view.sort_values("Date", ascending=False).copy()
 table["Date"] = table["Date"].dt.strftime("%d %b %Y")
