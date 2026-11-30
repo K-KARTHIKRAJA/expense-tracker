@@ -6,8 +6,6 @@ A simple web app to log daily expenses and see where your money goes, with summa
 
 > Built as Day 2 of my **#6Days6Skills6Creations** LinkedIn challenge.
 
-![App screenshot](screenshot.png)
-
 ## Problem
 
 Most students don't know where their pocket money actually goes. This app makes spending visible: add an expense in a few seconds and get instant totals, trends and insights.
